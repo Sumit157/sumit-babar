@@ -1,0 +1,47 @@
+# ============================================================
+# Supplied dataset pack — NEVER commit (assignment ground rule)
+# ============================================================
+/data/
+/gps/
+/stations.csv
+/maintenance_log.md
+
+# ============================================================
+# Assignment brief (not a deliverable)
+# ============================================================
+Aeron-AI-Research-Engineer-Intern-AssignmentNew.pdf
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# ============================================================
+# Secrets & environment files
+# ============================================================
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# ============================================================
+# OS / editor / temporary output
+# ============================================================
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+~$*
+.vscode/
+.idea/
+
+# NOTE: deliverables are intentionally NOT ignored:
+# README.md, DECISIONS.md, report.html, flags.csv, tests/, ai_logs/, docs/
