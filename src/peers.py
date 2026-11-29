@@ -27,7 +27,7 @@ def peer_median_of(series_map: dict[str, pd.Series], sid: str,
         frames.append(s[~s.index.duplicated(keep="first")])
     if not frames:
         return pd.Series(np.nan, index=target_ts)
-    wide = pd.concat(frames, axis=1)
+    wide = pd.concat(frames, axis=1, sort=False)
     wide = wide.reindex(target_ts)          # duplicate target labels are fine
     return wide.median(axis=1)
 
