@@ -174,7 +174,9 @@ def shift_clock(root: str | Path, sid: str, from_ts: pd.Timestamp,
         for line in lines:
             ts_raw, sentence = line.split(",", 1)
             t = pd.Timestamp(ts_raw)
-            out.append(f"{t + delta},{sentence}")
+            if t >= from_ts:            # the clock jumps at from_ts, receipts
+                t = t + delta           # before it are still on the old clock
+            out.append(f"{t},{sentence}")
         path.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 

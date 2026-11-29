@@ -49,9 +49,10 @@ def load_weather(path: Path) -> pd.DataFrame:
     if "timestamp_utc" not in df.columns:
         raise ValueError(f"{path}: missing timestamp_utc column")
     df["ts"] = pd.to_datetime(df["timestamp_utc"])
-    df = df.drop(columns=["timestamp_utc"]).sort_values("ts", kind="stable")
-    # Duplicate timestamps are preserved here — detecting them is CHK-01's job.
-    return df.reset_index(drop=True)
+    # FILE order is preserved: the logger's receipt order is what the clock
+    # boundary search needs (a backward jump interleaves once sorted).
+    # correct_clocks() sorts into time order before any other detector runs.
+    return df.drop(columns=["timestamp_utc"]).reset_index(drop=True)
 
 
 def load_dataset(root: str | Path, cfg: QCConfig | None = None) -> Dataset:

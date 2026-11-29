@@ -96,10 +96,10 @@ def parse_sentence(sentence: str, logger_ts: pd.Timestamp) -> dict:
     return rec
 
 
-def load_nmea(path: Path) -> pd.DataFrame:
+def load_nmea(path: str | Path) -> pd.DataFrame:
     """Read a pack GPS file: ``<logger_ts>,$SENTENCE`` lines -> records frame."""
     records: list[dict] = []
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = Path(path).read_text(encoding="utf-8", errors="replace")
     for line in text.splitlines():
         line = line.strip()
         if not line:
@@ -132,4 +132,5 @@ def clock_offsets(nmea: pd.DataFrame) -> pd.DataFrame:
     if usable.empty:
         return usable
     usable["offset_s"] = (usable["logger_ts"] - usable["gps_ts"]).dt.total_seconds()
-    return usable.reset_index(drop=True)
+    # Keep the original NMEA index so callers can map masks back to the frame.
+    return usable
