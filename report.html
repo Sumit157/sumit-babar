@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Spring 2025 weather-network data health and field-visit recommendation.">
+  <title>Spring network health report | Aeron</title>
+  <style>
+    :root {
+      --ink: #20332f;
+      --muted: #5b6b66;
+      --line: #cbd5cf;
+      --paper: #fffefa;
+      --ground: #e8ece7;
+      --pine: #174b3d;
+      --pine-soft: #e8f0eb;
+      --blue: #3b7180;
+      --blue-soft: #e9f1f3;
+      --ochre: #8c5b19;
+      --ochre-soft: #f5efdf;
+      --red: #914a3e;
+      --red-soft: #f5eae6;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--ground); color: var(--ink); }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 10pt;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+    }
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12mm auto;
+      padding: 13mm 14mm 12mm;
+      background: var(--paper);
+      box-shadow: 0 8px 28px rgba(32, 51, 47, .12);
+      position: relative;
+      overflow: hidden;
+    }
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 3mm;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 8pt;
+      letter-spacing: .04em;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; color: var(--pine); font-weight: 700; }
+    .brand-mark { width: 19px; height: 19px; }
+    .masthead-right { text-align: right; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin: 7mm 0 2mm;
+      max-width: 150mm;
+      font: 29pt/1.02 var(--serif);
+      letter-spacing: -.035em;
+      color: var(--pine);
+    }
+    .dek { margin: 0; max-width: 145mm; color: var(--muted); font-size: 10.5pt; }
+    .period {
+      display: flex;
+      gap: 7mm;
+      margin: 4mm 0 6mm;
+      color: var(--muted);
+      font-size: 8.5pt;
+    }
+    .period strong { color: var(--ink); font-weight: 650; }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 3mm;
+      margin: 0 0 2.5mm;
+      color: var(--pine);
+      font: 16pt/1.1 var(--serif);
+      letter-spacing: -.015em;
+    }
+    .section-heading small {
+      color: var(--muted);
+      font: 8pt var(--sans);
+      letter-spacing: .02em;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: 1.16fr .84fr;
+      gap: 5mm;
+      padding: 4mm 4.5mm;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--pine);
+      background: #f5f7f2;
+    }
+    .summary h2 { margin-bottom: 1.5mm; color: var(--pine); font: 14pt var(--serif); }
+    .summary p { margin: 0; font-size: 9pt; }
+    .summary p + p { margin-top: 1.5mm; }
+    .counts { align-self: center; }
+    .counts-title { margin-bottom: 2mm; color: var(--muted); font-size: 8pt; }
+    .count-bar {
+      display: flex;
+      width: 100%;
+      height: 6px;
+      overflow: hidden;
+      background: var(--line);
+    }
+    .count-bar span:nth-child(1) { width: 75.51%; background: var(--red); }
+    .count-bar span:nth-child(2) { width: 4.08%; background: var(--blue); }
+    .count-bar span:nth-child(3) { width: 20.41%; background: var(--ochre); }
+    .count-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2mm;
+      margin-top: 2mm;
+    }
+    .count-legend div { display: flex; flex-direction: column; font-size: 7.5pt; color: var(--muted); }
+    .count-legend strong { color: var(--ink); font-size: 13pt; line-height: 1; font-weight: 700; }
+    .count-legend .exclude strong { color: var(--red); }
+    .count-legend .correct strong { color: var(--blue); }
+    .count-legend .keep strong { color: var(--ochre); }
+    .count-foot { margin-top: 1.5mm; color: var(--muted); font-size: 7pt; }
+    .stations { margin-top: 5mm; }
+    .station-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 8.1pt;
+      line-height: 1.27;
+    }
+    .station-table col:nth-child(1) { width: 33mm; }
+    .station-table col:nth-child(2) { width: auto; }
+    .station-table col:nth-child(3) { width: 34mm; }
+    .station-table th {
+      padding: 1.7mm 2mm;
+      border-bottom: 1.5px solid var(--pine);
+      color: var(--muted);
+      text-align: left;
+      font-size: 7.2pt;
+      font-weight: 700;
+    }
+    .station-table td {
+      padding: 2.1mm 2mm;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .station-table tr:last-child td { border-bottom: 0; }
+    .station-name { color: var(--ink); font-weight: 700; }
+    .station-name span { display: block; margin-top: .5mm; color: var(--muted); font-weight: 400; font-size: 7.1pt; }
+    .status {
+      display: inline-block;
+      padding: 1mm 1.7mm;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+      white-space: nowrap;
+      font-size: 7pt;
+      font-weight: 700;
+    }
+    .status.use { color: var(--pine); background: var(--pine-soft); }
+    .status.limit { color: var(--ochre); background: var(--ochre-soft); }
+    .status.review { color: var(--blue); background: var(--blue-soft); }
+    .status.partial { color: var(--red); background: var(--red-soft); }
+    .table-note {
+      margin: 2mm 0 0;
+      color: var(--muted);
+      font-size: 7.4pt;
+    }
+    .decision-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3mm;
+      margin-top: 4mm;
+      padding-top: 3mm;
+      border-top: 1px solid var(--line);
+    }
+    .decision-strip div { padding-left: 2.5mm; border-left: 2px solid var(--line); }
+    .decision-strip strong { display: block; margin-bottom: .6mm; color: var(--pine); font-size: 8pt; }
+    .decision-strip span { color: var(--muted); font-size: 7.4pt; }
+    .folio {
+      position: absolute;
+      right: 14mm;
+      bottom: 7mm;
+      color: var(--muted);
+      font-size: 7pt;
+    }
+
+    /* Page two */
+    .page-two { padding-top: 11mm; }
+    .page-two h1 { margin-top: 5mm; margin-bottom: 1.5mm; font-size: 26pt; }
+    .page-two .dek { font-size: 9.5pt; }
+    .recommendation {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 5mm;
+      margin-top: 5mm;
+      padding: 4mm 4.5mm;
+      border: 1px solid #afc5bb;
+      border-top: 3px solid var(--pine);
+      background: var(--pine-soft);
+    }
+    .candidate + .candidate { padding-left: 4mm; border-left: 1px solid #afc5bb; }
+    .candidate-label {
+      display: block;
+      margin-bottom: 1mm;
+      color: var(--blue);
+      font-size: 7.2pt;
+      font-weight: 700;
+    }
+    .recommendation h2 { margin-bottom: 1.4mm; color: var(--pine); font: 14pt var(--serif); }
+    .recommendation p { margin-bottom: 1.3mm; font-size: 8pt; line-height: 1.34; }
+    .recommendation p:last-child { margin-bottom: 0; }
+    .priority-note {
+      grid-column: 1 / -1;
+      margin-top: 3mm;
+      padding-top: 2.5mm;
+      border-top: 1px solid #afc5bb;
+      color: var(--ink);
+      font-size: 8pt;
+    }
+    .priority-note strong { color: var(--pine); }
+    .visit-plan { margin-top: 4mm; }
+    .visit-plan h2, .cautions h2, .actions h2 {
+      margin-bottom: 2mm;
+      color: var(--pine);
+      font: 15pt var(--serif);
+    }
+    .visit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .visit-step { padding: 2.5mm 3mm 2.5mm 0; }
+    .visit-step:nth-child(even) { padding-left: 3mm; border-left: 1px solid var(--line); }
+    .visit-step:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .visit-step b { display: block; margin-bottom: 1mm; color: var(--blue); font-size: 8pt; }
+    .visit-step p { margin: 0; font-size: 7.8pt; }
+    .cautions { margin-top: 4mm; }
+    .caution-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 6mm;
+      row-gap: 1.5mm;
+    }
+    .caution {
+      display: grid;
+      grid-template-columns: 10mm 1fr;
+      gap: 1.5mm;
+      padding: 1.5mm 0;
+      border-top: 1px solid var(--line);
+      font-size: 7.7pt;
+      line-height: 1.3;
+    }
+    .caution b { color: var(--pine); }
+    .caution .tag { color: var(--muted); font-weight: 700; }
+    .actions {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 5mm;
+      margin-top: 4mm;
+      padding: 3.5mm 4mm;
+      border: 1px solid var(--line);
+      background: #f5f7f2;
+    }
+    .actions h2 { margin-bottom: 1.5mm; font-size: 14pt; }
+    .actions ul { margin: 0; padding-left: 4mm; font-size: 7.8pt; }
+    .actions li { margin: 0 0 1mm; }
+    .actions li:last-child { margin-bottom: 0; }
+    .source-note {
+      margin-top: 3mm;
+      padding-top: 2mm;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 7pt;
+    }
+
+    @media screen and (max-width: 760px) {
+      .sheet { width: 100%; min-height: 0; margin: 0 0 12px; padding: 24px 20px 38px; }
+      h1 { font-size: 25pt; }
+      .summary, .recommendation, .actions { grid-template-columns: 1fr; }
+      .candidate + .candidate { padding-left: 0; border-left: 0; border-top: 1px solid #afc5bb; }
+      .priority-note { padding: 2mm 0 0; }
+      .station-table { font-size: 7.4pt; }
+      .station-table col:nth-child(1) { width: 27mm; }
+      .station-table col:nth-child(3) { width: 27mm; }
+      .visit-grid { grid-template-columns: 1fr; }
+      .visit-step:nth-child(even) { padding-left: 0; border-left: 0; }
+      .visit-step:nth-child(n+2) { border-top: 1px solid var(--line); }
+    }
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      html, body { width: 210mm; margin: 0; background: #fff; }
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .sheet {
+        width: 210mm;
+        height: 297mm;
+        min-height: 297mm;
+        margin: 0;
+        padding: 12mm 14mm 12mm;
+        box-shadow: none;
+        overflow: hidden;
+        break-after: page;
+        page-break-after: always;
+      }
+      .sheet:last-child { break-after: auto; page-break-after: auto; }
+      .page-two { padding-top: 11mm; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="sheet" aria-labelledby="report-title">
+      <div class="masthead">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5 21 7.7v8.6L12 21.5 3 16.3V7.7z" fill="none" stroke="#174b3d" stroke-width="1.5"/>
+            <path d="M7 14.5c2.1-4.8 4.6-7.1 8.8-7.4M7 16.8c2.5-2.3 5.5-3.3 9.8-3" fill="none" stroke="#3b7180" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="7" cy="14.5" r="1.2" fill="#174b3d"/><circle cx="16" cy="7.1" r="1.2" fill="#174b3d"/>
+          </svg>
+          <span>Aeron · Community Weather Network</span>
+        </div>
+        <div class="masthead-right">Network health brief<br>Spring data review</div>
+      </div>
+
+      <h1 id="report-title">Spring network health report</h1>
+      <p class="dek">Which readings are ready for the spring summary, what to leave out, and where to send the technician.</p>
+      <div class="period">
+        <span><strong>Reporting period</strong> &nbsp;1 March–11 April 2025</span>
+        <span><strong>Prepared</strong> &nbsp;29 November 2026</span>
+      </div>
+      <p class="table-note">All times are UTC—the shared time used by the network.</p>
+
+      <section class="summary" aria-labelledby="summary-title">
+        <div>
+          <h2 id="summary-title">The short answer</h2>
+          <p>Use each station’s readings except for the specific items listed below. No station needs to be discarded entirely.</p>
+          <p>Before analysis, adjust S06’s times to match GPS and subtract 8.1 hPa from S02’s later pressure readings in a separate copy. Keep the original files unchanged.</p>
+        </div>
+        <div class="counts" aria-label="49 flag entries: 37 exclude, 2 correct, 10 keep">
+          <div class="counts-title">49 review findings · what to do</div>
+          <div class="count-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="count-legend">
+            <div class="exclude"><strong>37</strong><span>exclude · leave out</span></div>
+            <div class="correct"><strong>2</strong><span>correct* · adjust</span></div>
+            <div class="keep"><strong>10</strong><span>keep · retain</span></div>
+          </div>
+          <div class="count-foot">*Proposed adjustments for a separate analysis copy; original files stay unchanged. “Keep” means retain, not remove.</div>
+        </div>
+      </section>
+
+      <section class="stations" aria-labelledby="stations-title">
+        <h2 class="section-heading" id="stations-title">Each station <small>Only affected readings need to be left out.</small></h2>
+        <table class="station-table">
+          <colgroup><col><col><col></colgroup>
+          <thead>
+            <tr><th scope="col">Station</th><th scope="col">What happened and what to use</th><th scope="col">Use in summary?</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="station-name">S01<span>Saddle Ridge Hut</span></td>
+              <td>No weather readings need to be left out. Four GPS messages did not pass a data check, but their contents could still be read.</td>
+              <td><span class="status use">Use weather data</span></td>
+            </tr>
+            <tr>
+              <td class="station-name">S02<span>North Mesa School</span></td>
+              <td>After the board swap on 2025-03-21 17:20 UTC, pressure readings were about 8.1 hPa higher than expected. hPa is a unit used to measure air pressure. Subtract 8.1 hPa in a separate analysis copy; leave the original unchanged. Keep the separate 8–9 Mar pressure dip and note that its cause is unknown.</td>
+              <td><span class="status review">Use after pressure adjustment</span></td>
+            </tr>
+            <tr>
+              <td class="station-name">S03<span>Valley Library</span></td>
+              <td>Leave out four unusual temperature readings and 481 readings stuck at 6.5°C (18 Mar 06:00–21 Mar 14:00). Use the other readings, including the rest of the temperature record.</td>
+              <td><span class="status partial">Use, with temperature gaps</span></td>
+            </tr>
+            <tr>
+              <td class="station-name">S04<span>Foothills Community Garden</span></td>
+              <td>The blocked funnel made rain readings unreliable from 2025-03-23 06:00 to 2025-04-02 16:00 UTC; leave them out. Also leave out the 2 Apr 16:10–16:30 release burst. Keep the +1.4°C daytime temperature change; it is not proof of a fault.</td>
+              <td><span class="status partial">Use, except affected rain</span></td>
+            </tr>
+            <tr>
+              <td class="station-name">S05<span>Eastside Rec Centre</span></td>
+              <td>Leave out 451 humidity readings above 100%, across 29 separate periods. Readings exactly 100% are valid. Do not use the recorded GPS position; this does not affect the weather readings.</td>
+              <td><span class="status partial">Use, with humidity gaps</span></td>
+            </tr>
+            <tr>
+              <td class="station-name">S06<span>South Hills Fire Station</span></td>
+              <td>From 2025-03-24 16:10 UTC onward, the station clock is six hours behind GPS. Move those times forward six hours in a separate copy. Keep the single 61.3 km/h wind reading as a plausible gust.</td>
+              <td><span class="status review">Use after clock alignment</span></td>
+            </tr>
+            <tr>
+              <td class="station-name">S07<span>Riverbend Farm</span></td>
+              <td>After its wind meter was replaced, S07 began recording wind speeds at roughly one-quarter the levels recorded by nearby weather stations. From 26 March 2025 at 15:40 UTC, leave out wind readings. Use the station’s other readings.</td>
+              <td><span class="status partial">Use, except later wind</span></td>
+            </tr>
+            <tr>
+              <td class="station-name">S08<span>Plains Grange Hall</span></td>
+              <td>The station missed 214 readings, covering 214 ten-minute periods (16 Mar 14:00–18 Mar 01:30 UTC). On 5 Apr, each of 144 observations was saved twice. Keep one of each; no observation is lost.</td>
+              <td><span class="status partial">Use, around outage</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="table-note">At each station, some GPS messages failed a data check but could still be read. Keep these messages; they do not mean the weather readings must be thrown away.</p>
+      </section>
+
+      <div class="decision-strip" aria-label="Coordinator's data decisions">
+        <div><strong>Use</strong><span>Readings from all eight stations, except the specific periods listed above.</span></div>
+        <div><strong>Adjust a copy</strong><span>Change S02 pressure and S06 times for analysis; keep original files unchanged.</span></div>
+        <div><strong>Do not fill in</strong><span>S04’s unreliable rain totals cannot be recovered from these records.</span></div>
+      </div>
+      <div class="folio">AERON · SPRING 2025 &nbsp; / &nbsp; 1</div>
+    </section>
+
+    <section class="sheet page-two" aria-labelledby="field-title">
+      <div class="masthead">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5 21 7.7v8.6L12 21.5 3 16.3V7.7z" fill="none" stroke="#174b3d" stroke-width="1.5"/>
+            <path d="M7 14.5c2.1-4.8 4.6-7.1 8.8-7.4M7 16.8c2.5-2.3 5.5-3.3 9.8-3" fill="none" stroke="#3b7180" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="7" cy="14.5" r="1.2" fill="#174b3d"/><circle cx="16" cy="7.1" r="1.2" fill="#174b3d"/>
+          </svg>
+          <span>Aeron · Community Weather Network</span>
+        </div>
+        <div class="masthead-right">Field recommendation<br>One volunteer · one hour</div>
+      </div>
+      <h1 id="field-title">Send the technician to Riverbend Farm</h1>
+      <p class="dek">After its wind meter was replaced, S07 recorded about one-quarter the wind speed recorded by nearby weather stations. The change lasted to the end of the record.</p>
+
+      <section class="recommendation" aria-labelledby="why-title">
+        <div class="candidate">
+          <span class="candidate-label">First choice · physical check is urgent</span>
+          <h2 id="why-title">S07 · Riverbend Farm</h2>
+          <p><strong>Effect:</strong> from 2025-03-26 15:40 UTC, S07 recorded about one-quarter the wind speed recorded by nearby weather stations through the end of the record. Leave out later S07 wind; use its other readings.</p>
+          <p><strong>Evidence:</strong> the log records replacing cracked cups with a different-brand wind meter that day. Nearby wind directions still matched, pointing to a speed problem, not a station-wide failure.</p>
+          <p><strong>Could a visit help?</strong> Yes. Inspect it and compare it with a trusted meter. Do not change past readings unless the test supports it.</p>
+        </div>
+        <div class="candidate">
+          <span class="candidate-label">Second candidate · pressure check</span>
+          <h2>S02 · North Mesa School</h2>
+          <p><strong>Effect:</strong> from 2025-03-21 17:20 UTC, pressure was about 8.1 hPa too high. For this summary, subtract 8.1 hPa in a separate copy; future readings still need checking.</p>
+          <p><strong>Evidence:</strong> the log says the board was replaced around 11 a.m. and “didnt calibrate.” No check against a trusted pressure meter was recorded.</p>
+          <p><strong>Why second:</strong> S02’s steady pressure difference can be adjusted for this summary; S07’s wind cannot be safely adjusted from old readings.</p>
+        </div>
+        <div class="priority-note">
+          <strong>Decision:</strong> send the technician to S07 first. Its wind problem began after replacement and persists, while the old records do not show how to fix it. S04 is a preventive alternative; after its funnel was cleaned on 2 April, rain readings matched other stations again from 4 April.
+        </div>
+      </section>
+
+      <section class="visit-plan" aria-labelledby="plan-title">
+        <h2 id="plan-title">One-hour visit plan</h2>
+        <div class="visit-grid">
+          <div class="visit-step">
+            <b>0–10 min · identify the meter</b>
+            <p>Record its make and model. Photograph the label and mount; note any damage or blockage.</p>
+          </div>
+          <div class="visit-step">
+            <b>10–25 min · inspect the setup</b>
+            <p>Check that cups spin freely, the meter is firm and the cable is secure. Confirm speed is recorded in km/h.</p>
+          </div>
+          <div class="visit-step">
+            <b>25–45 min · compare, if conditions allow</b>
+            <p>If a trusted handheld wind meter is available and wind allows, take readings from both at the same time. Note speeds, direction, time and conditions. If not, record that no comparison was possible.</p>
+          </div>
+          <div class="visit-step">
+            <b>45–60 min · record the result</b>
+            <p>Record the checks and any changes with the exact time. Do not change past wind readings unless the comparison supports it.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="cautions" aria-labelledby="cautions-title">
+        <h2 id="cautions-title">Important notes for the summary</h2>
+        <div class="caution-grid">
+          <div class="caution"><b>S02</b><span><strong>Pressure:</strong> subtract 8.1 hPa after 2025-03-21 17:20 UTC in a separate copy. Keep the unexplained 8–9 Mar dip for review.</span></div>
+          <div class="caution"><b>S03</b><span><strong>Temperature:</strong> leave out four unusual readings and 481 readings at 6.5°C over about three days. Keep other data.</span></div>
+          <div class="caution"><b>S04</b><span><strong>Rain:</strong> the blocked funnel missed rain, then released 33.4 mm after cleaning. Leave out both periods; do not fill in replacement totals.</span></div>
+          <div class="caution"><b>S05</b><span><strong>Humidity:</strong> leave out only the 451 readings above 100% in 29 periods. Keep readings at exactly 100%.</span></div>
+          <div class="caution"><b>S06</b><span><strong>Time and wind:</strong> from 2025-03-24 16:10 UTC, move times forward six hours in a separate copy. Keep the plausible 61.3 km/h gust.</span></div>
+          <div class="caution"><b>S08</b><span><strong>Missing and repeated readings:</strong> mark 214 missing ten-minute periods. On 5 Apr, keep one reading at each of 144 times; remove only extra copies.</span></div>
+        </div>
+      </section>
+
+      <section class="actions" aria-labelledby="actions-title">
+        <div>
+          <h2 id="actions-title">Recommended data handling</h2>
+          <ul>
+            <li>Use readings from all eight stations; leave out only the items listed on page 1.</li>
+            <li>Adjust S02 pressure and S06 times in a separate copy. Keep original files unchanged.</li>
+            <li>Keep the S02 pressure dip and S06 gust; note them, do not remove them.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>What still needs checking</h2>
+          <ul>
+            <li>S02’s brief pressure dip has no known cause. Keep it for review; do not adjust it automatically.</li>
+            <li>S05’s true GPS location is unknown. Leave out the location only, not its weather readings.</li>
+            <li>S04’s rain during blockage cannot be recovered. S07’s new wind meter needs a physical check.</li>
+          </ul>
+        </div>
+      </section>
+      <p class="source-note">Source: approved review, maintenance log and <code>flags.csv</code>. Counts refer to findings, not individual readings.</p>
+      <div class="folio">AERON · SPRING 2025 &nbsp; / &nbsp; 2</div>
+    </section>
+  </main>
+</body>
+</html>

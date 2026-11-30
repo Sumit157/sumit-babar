@@ -1,44 +1,48 @@
 # DECISIONS.md
 
-## 1. Technician visit
+## 01 — The visit
 
-The technician should prioritise three stations:
+I recommend S07 Riverbend Farm. First identify the replacement meter and check its installation, free movement, cable and recorded units. If wind allows, compare it with a trusted handheld meter. Record the result; do not adjust past readings without evidence.
 
-- **S04 Foothills Community Garden:** Inspect and service the rain gauge. The blocked funnel caused a prolonged period of under-recording, followed by a 33.4 mm burst when it was cleaned.
-- **S07 Riverbend Farm:** Inspect the replacement anemometer. Wind speed dropped to approximately 31% of the network reference after the equipment change, while wind direction remained consistent.
-- **S02 North Mesa School:** Check and calibrate the pressure sensor following the documented board replacement. The pressure readings developed an approximately +7.3 hPa offset.
+From 26 March 2025 at 15:40 UTC, S07’s wind-speed ratio against nearby stations changed from 1.00 to 0.25 and stayed there. Wind direction continued to agree, and the maintenance log records a different-brand replacement after the old cups cracked. Later S07 wind readings are excluded, but its other readings remain usable.
 
-S05's GPS configuration should also be investigated. Its recorded latitude appears to have been copied from S04, but the correct position cannot be established from the available evidence.
+S02 North Mesa School is second. Pressure rose by 8.1 hPa after an uncalibrated board swap, but a separate copy can be adjusted for this summary. S07 comes first because a visit can guide future wind readings; its old data alone cannot support a safe correction.
 
-## 2. Least-certain call
+## 02 — The least certain call
 
-The S04 daytime temperature step of approximately +1.4°C after the 15 March fence repaint is uncertain. Although the timing suggests a possible effect from the newly painted white fence, the available evidence does not establish sensor error.
+My least certain decision is to keep S04’s 1.4°C daytime rise after the fence was repainted white on 15 March. The timing and changed surroundings could matter, but the evidence does not show the readings are wrong. Temperature comparisons are context, not proof of a fault.
 
-I chose to retain the temperature observations and report the change rather than apply an unsupported correction.
+An independent temperature record spanning the repaint, with S04 beside a trusted reference, would help settle it.
 
-## 3. AI was wrong
+## 03 — Where the AI was wrong
 
-During the initial analysis strategy, the AI reported several long sensor flatlines, including S04 wind, S07 humidity, S05 wind and S02 solar radiation.
+The strategy records four early flatline claims that could not be reproduced and an unsupported S04 temperature offset of +2.3°C. Checks found no six-hour wind or humidity flatline, only 67 S02 night-time sunlight zeros, and an S04 whole-period difference of +0.37°C with a +1.4°C daytime step—not a confirmed offset.
 
-A subsequent check against the original calibration outputs showed that these runs did not exist. The reported figures could not be reproduced. The AI also incorrectly described a +2.3°C temperature offset at S04.
 
-The analysis was revised using reproducible results. The actual S04 temperature difference was approximately +0.37°C across the full period, with a daytime step of approximately +1.4°C after the fence repaint.
+## 04 — Next year
 
-This reinforced the importance of checking AI-generated findings against the underlying data before using them to make scientific decisions.
+For 500 stations, keep automated checks with clear evidence: time gaps and GPS-confirmed clock changes, impossible values, exact duplicates, stuck readings, GPS/NMEA integrity, and solar and rain checks with context.
 
-## 4. Next-year improvement
+Group related flags and rank them by impact and confidence. Prioritise impossible values, long outages and faults backed by maintenance or independent measurements. Do not treat a peer difference alone as an actionable fault; route it and borderline spikes for review, not urgent alerts. Suppress expected night-time sunlight zeros and duplicate alerts.
 
-The monitoring network should introduce a maintenance and calibration record whenever a sensor, logger board or measuring instrument is replaced.
+Never let network comparison alone trigger correction or station-wide exclusion. Require independent support, label uncertain readings for review, track false alarms and missed faults, and periodically check quiet stations and documented thresholds.
 
-In particular:
-- Verify logger clocks against GPS time after battery replacement.
-- Calibrate pressure sensors after board replacement.
-- Record anemometer model and calibration details after replacement.
-- Inspect and clean rain-gauge funnels regularly.
-- Verify GPS coordinates against station metadata during installation and maintenance.
+## 05 — By hand: S04 solar calculation
 
-These steps would make future data-quality investigations more reliable and reduce the need to infer faults retrospectively.
+For **20 March 2025**, S04 is at **39.754° N, 105.146° W** (`stations.csv`). Use the date, coordinates and a solar-time reference or method to estimate when the Sun is highest, then express it in UTC. Do this yourself, without code or AI.
 
-## 5. By-hand solar calculation for S04 on 20 March 2025
+1. Given coordinates
+- Date: 20 March 2025
+- Latitude: \(39.754^\circ N\)
+- Longitude: \(105.146^\circ W=-105.146^\circ\)
+2. Longitude correction
 
-To be completed using S04's coordinates, the specified observation time, solar geometry and the recorded GHI value. The calculation will be shown step by step and compared with the checker’s solar-consistency result.
+The Earth rotates approximately 15° per hour, so each degree of longitude represents 4 minutes.
+\[
+105.146\times4 = \underline{\hspace{2cm}}\text{ minutes}
+\]
+
+
+**Approximate UTC time:** ____________________
+
+Use this time to check whether S04’s sunlight readings peak when expected. [Candidate: add handwritten working and result.]

@@ -1,36 +1,66 @@
-# Ridgeline Schools Weather Network: 6-week data pack
+name: Sumit Dilip Babar
+emial: sumitbabar1234@gmail.com
+video Link : 
+Run: python checker.py
 
-A small volunteer-run network of 8 automatic weather stations at schools, farms and community
-buildings across a mountain front. Each station has a data logger that records every 10 minutes and
-sends data over a mobile link. Each logger also has a GPS receiver that is meant to keep the clock
-right; the logger writes the GPS sentences it receives to a separate file.
+# Aeron weather-network checker
 
-The stations are maintained by volunteers. Nobody has checked this data carefully.
+This project checks a weather-station data pack and writes a reviewable `flags.csv`. It reads the pack without changing its source files. The supplied pack's checked results are in the root `flags.csv`; the printable network report is `report.html`.
 
-## Files
+## Install and run
 
-| Path | What it is |
-|---|---|
-| `stations.csv` | One row per station: id, name, lat/lon (decimal degrees, from the install sheet), elevation (m), install date, logging interval |
-| `data/Sxx.csv` | Logger records. One row per 10-minute interval, timestamped by the logger clock (meant to be UTC) |
-| `gps/Sxx.nmea` | `logger timestamp,NMEA sentence`, about one per hour. Standard NMEA 0183 `$GPRMC` and `$GPGGA` |
-| `maintenance_log.md` | Volunteers' notes, copied from a shared notebook |
+Use Python 3.10 or later. From the repository root, install the dependencies:
 
-## Columns in `data/Sxx.csv`
+```sh
+python -m pip install -r requirements.txt
+```
 
-| Column | Unit | Notes |
-|---|---|---|
-| `timestamp_utc` | `YYYY-MM-DD HH:MM` | end of the 10-minute interval, logger clock |
-| `temp_c` | °C | air temperature, in a passive radiation shield |
-| `rh_pct` | % | relative humidity |
-| `pressure_hpa` | hPa | station (not sea-level) pressure |
-| `wind_kmh` | km/h | 10-minute mean wind speed |
-| `wind_dir_deg` | degrees | direction the wind blows from |
-| `rain_mm` | mm | rain in the interval, 0.2 mm tipping bucket |
-| `ghi_wm2` | W/m² | global horizontal irradiance |
+The command on line 4 runs the checker on the pack in the current directory. It writes `flags.csv` in the current working directory. To check another pack, run from the directory where you want the output and give the pack directory as the argument:
 
-## Licence and source
+```sh
+python checker.py /path/to/data-pack
+```
 
-The weather values are based on ERA5 reanalysis (Copernicus Climate Change Service, via the
-Open-Meteo archive API, CC BY 4.0). Station names, people, hardware and notes are fictional.
-Use this pack only for this assignment.
+You can choose another output path with `--out`, or supply a JSON configuration override with `--config`. For example:
+
+```sh
+python checker.py /path/to/data-pack --out /path/to/output/flags.csv
+```
+
+## What the checks cover
+
+- Time grid, missing intervals, duplicate records and GPS-confirmed logger clock changes.
+- Physical limits and isolated spikes in weather readings.
+- Readings stuck at one value, with context to avoid expected stable periods.
+- Sunlight compared with the Sun's position.
+- Rain-gauge zero runs and bursts, checked against other stations and maintenance notes.
+- Sudden pressure or wind changes compared with nearby stations.
+- GPS position compared with station metadata, and GPS time compared with logger time.
+- GPS message checksums.
+
+The checks use configurable limits; see `config.py` and `docs/STAGE2_STRATEGY.md`.
+
+## Reading `flags.csv`
+
+Each row describes a finding, including its station, affected channel and time range. `exclude` means leave the affected readings out; `correct` means apply the stated adjustment in a working copy, not to the original files; `keep` means retain an unusual reading or finding, with a note where relevant. A finding is not automatically a reason to discard an entire station.
+
+## Tests
+
+Install dependencies as above, then run:
+
+```sh
+python -m pytest
+```
+
+## Remaining work
+
+The candidate must add their name, email and recorded-video link above; complete the personal answers and by-hand calculation marked in `DECISIONS.md`; and export and add the genuine AI conversation logs described in `ai_logs/README.md`. The three-minute recording has not been made. Final verification is Stage 7.
+
+## Main folders
+
+- `checker.py`, `config.py`, `src/` — command-line checker, settings and checks.
+- `tests/` — automated tests.
+- `data/`, `gps/`, `stations.csv`, `maintenance_log.md` — supplied data pack; do not publish it.
+- `flags.csv`, `report.html`, `DECISIONS.md` — assignment outputs.
+- `docs/` — analysis strategy, current state and recording outline.
+- `ai_logs/` — instructions and, when added, genuine conversation exports.
