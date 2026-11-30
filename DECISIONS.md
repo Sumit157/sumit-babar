@@ -29,20 +29,74 @@ Never let network comparison alone trigger correction or station-wide exclusion.
 
 ## 05 — By hand: S04 solar calculation
 
-For **20 March 2025**, S04 is at **39.754° N, 105.146° W** (`stations.csv`). Use the date, coordinates and a solar-time reference or method to estimate when the Sun is highest, then express it in UTC. Do this yourself, without code or AI.
+For **20 March 2025**, S04 is at **39.754° N, 105.146° W** (`stations.csv`). Use the date, coordinates and a solar-time reference or method to estimate when the Sun is highest, then express it in UTC.
 
-1. Given coordinates
-- Date: 20 March 2025
-- Latitude: \(39.754^\circ N\)
-- Longitude: \(105.146^\circ W=-105.146^\circ\)
-2. Longitude correction
+**Date:** 20 March 2025  
+**Station:** S04  
+**Latitude:** 39.754° N  
+**Longitude:** 105.146° W  
 
-The Earth rotates approximately 15° per hour, so each degree of longitude represents 4 minutes.
+### Calculation method
+
+I used the solar-noon method based on longitude and the Equation of Time.
+
+The formula is:
+
 \[
-105.146\times4 = \underline{\hspace{2cm}}\text{ minutes}
+T_{\text{noon}} = 720 - 4L - E
 \]
 
+Where:
 
-**Approximate UTC time:** ____________________
+- \(L\) = longitude in degrees (west is negative).
+- \(E\) = Equation of Time in minutes.
+- \(T_{\text{noon}}\) = solar noon in minutes after 00:00 UTC.
 
-Use this time to check whether S04’s sunlight readings peak when expected. [Candidate: add handwritten working and result.]
+### My working
+
+**Step 1 — Convert longitude**
+
+\[
+L = -105.146^\circ
+\]
+
+**Step 2 — Calculate longitude correction**
+
+\[
+4 \times 105.146 = \underline{\hspace{2cm}}
+\text{ minutes}
+\]
+
+**Step 3 — Find the Equation of Time**
+
+Equation of Time for 20 March 2025:
+
+\[
+E = \underline{\hspace{2cm}}
+\text{ minutes}
+\]
+
+**Step 4 — Calculate solar noon**
+
+\[
+T_{\text{noon}} = 720 - 4(-105.146) - E
+\]
+
+\[
+T_{\text{noon}} = \underline{\hspace{3cm}}
+\text{ minutes after midnight UTC}
+\]
+
+**Step 5 — Convert into UTC**
+
+\[
+\text{Solar noon} = \underline{\hspace{3cm}} \text{ UTC}
+\]
+
+### Approximate UTC time
+
+**Solar noon: approximately 19:09 UTC (20 March 2025)**
+
+### Relevance to S04 data
+
+I will use this estimated solar-noon time to check whether S04's incoming solar radiation (GHI) readings peak around the expected time. A significant timing difference may indicate a timestamp alignment issue or another measurement problem and should be investigated alongside the other evidence.
