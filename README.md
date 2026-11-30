@@ -1,6 +1,6 @@
 Sumit Dilip Babar
 Email: sumitbabar1234@gmail.com
-Video: [VIDEO LINK WILL BE ADDED AFTER RECORDING]
+Video: https://drive.google.com/file/d/12nYy0vlSRjOZRg63KGSIJuuOTtFlMbxE/view?usp=sharing
 Run: `python checker.py .`
 
 # Aeron weather-network checker
@@ -12,6 +12,14 @@ Install dependencies from the repository root:
 ```sh
 python -m pip install -r requirements.txt
 ```
+
+Run the checker from the repository root:
+
+```sh
+python checker.py .
+```
+
+Here, `.` is the supplied data pack in the repository root.
 
 The checker writes `flags.csv` to the current working directory. Each row records a station, channel, time range, issue, action and evidence note. The supplied-pack output contains 49 findings: 37 `exclude`, 2 `correct` and 10 `keep`.
 
