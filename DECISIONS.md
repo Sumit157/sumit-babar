@@ -2,91 +2,30 @@
 
 ## 01 — The visit
 
-I recommend visiting **S07 Riverbend Farm** first. The technician should identify the replacement anemometer and inspect its installation, free movement, cabling and recorded units. If wind conditions allow, they should compare it with a trusted handheld meter. The findings should be documented before making any adjustments. Historical readings should not be changed without supporting evidence.
+I recommend S07 Riverbend Farm. First identify the replacement wind meter and check its installation, free movement, cable and recorded units. If wind allows, compare it with a trusted handheld meter and record the result. Do not change past readings without evidence.
 
-From 26 March 2025 at 15:40 UTC, S07's wind-speed ratio against nearby stations changed from 1.00 to 0.25 and remained there. Wind direction continued to agree with neighbouring stations. The maintenance log also records a different-brand replacement after the original anemometer cups cracked. Therefore, subsequent S07 wind-speed readings are excluded, while its other channels remain usable.
-
-**S02 North Mesa School** is my second choice. Its pressure readings increased by approximately 8.1 hPa after an uncalibrated board replacement. A separate, provisional correction can be applied for analysis. S07 takes priority because a physical inspection could help establish whether future wind measurements are reliable. The available evidence does not justify an unsupported historical correction.
+From 26 March 2025 at 15:40 UTC, S07’s wind-speed ratio against nearby stations changed from 1.00 to 0.25 and stayed there; wind direction continued to agree. The maintenance log records a different-brand replacement after the cups cracked. S02 North Mesa School is second: its pressure rose 8.1 hPa after an uncalibrated board swap, but a provisional adjustment can be made in a separate analysis copy. S07 comes first because a visit can guide future wind readings; its historical scale cannot safely be corrected from the old series alone.
 
 ## 02 — The least certain call
 
-My least certain decision is to keep S04's approximately 1.4 °C daytime temperature rise following the white fence repaint on 15 March.
-
-The timing and changes to the surrounding environment could have influenced the readings. However, the available evidence does not establish that the temperature measurements are faulty. Comparisons with nearby stations provide useful context but are not sufficient proof of a sensor fault.
-
-An independent temperature record covering the repaint period, ideally from a trusted reference sensor placed alongside S04, would help determine whether the change reflects a real local temperature difference or a measurement issue.
+My least certain decision is to keep S04’s +1.4°C daytime temperature rise after the white fence was repainted on 15 March. The timing and changed surroundings could have affected the sensor. However, there is no independent evidence that the readings are faulty, and a difference from nearby stations alone is not proof. An independent temperature record spanning the repaint, with a trusted reference beside S04, would best settle the question.
 
 ## 03 — Where the AI was wrong
 
-The AI initially reported four flatline issues that could not be reproduced from the data and suggested an unsupported +2.3 °C offset for S04.
-
-I checked these claims against the source observations. The checks did not support a six-hour wind or humidity flatline. The 67 S02 night-time sunlight zeros were consistent with darkness rather than a sensor fault. For S04, the whole-period temperature difference was approximately +0.37 °C, while the observed daytime step was approximately +1.4 °C. This did not establish a confirmed temperature offset.
-
-I therefore rejected the unsupported claims and retained only findings that could be supported by the available evidence.
+An early AI strategy listed: “S04 wind 779, S07 RH 440, S05 wind 435, S02 ghi 745” as long flatlines, and described “S04 ≈+2.3 °C whole pack (flag)”. I checked these claims against the observations. No six-hour wind or humidity flatline existed; S02’s 67 zero-sunlight readings were at night. S04’s whole-period difference was about +0.37°C, with a +1.4°C daytime step—not a confirmed offset. I rejected the unsupported claims and kept only findings supported by evidence. These quotations are from the initial strategy recorded in the OpenCode transcript.
 
 ## 04 — Next year
 
-For a network of 500 stations, I would use automated checks with clear evidence requirements. These would cover timestamp gaps, GPS-confirmed clock changes, physically impossible values, exact duplicates, stuck readings, GPS/NMEA integrity, and solar and rainfall behaviour.
+For 500 stations, automate checks with strong evidence: timestamp gaps and GPS-confirmed clock changes, impossible values, exact duplicates, clear stuck readings, GPS/message integrity, and contextual solar and rain checks.
 
-Related flags should be grouped and ranked by impact and confidence. Impossible values, long outages and faults supported by maintenance records or independent measurements should receive priority. Differences between neighbouring stations alone should not trigger urgent alerts. Borderline spikes and unusual readings should be routed for review.
+Group related flags and rank them by impact and confidence. Prioritise impossible values, long outages and faults supported by maintenance records or independent measurements. Suppress expected night-time sunlight zeros and duplicate alerts. A peer difference alone should not create an urgent fault; send borderline spikes and weaker comparisons to a review queue.
 
-The system should suppress expected night-time sunlight zeros and avoid repeatedly generating alerts for the same incident. It should also distinguish channel-level problems from whole-station failures.
-
-Corrections and station-wide exclusions must never be triggered by network comparisons alone. They should require independent supporting evidence. Uncertain readings should be labelled for review, while false alarms and missed faults should be tracked to improve the detection rules over time. Quiet stations and existing thresholds should also be checked periodically.
+Never automatically correct readings or exclude a whole station based only on comparison with neighbours. Require independent evidence for corrections, retain uncertainty labels, track false alarms and missed faults, and audit a sample of quiet stations to improve thresholds.
 
 ## 05 — By hand: S04 solar calculation
 
-For **20 March 2025**, S04 is located at **39.754° N, 105.146° W**, according to `stations.csv`.
+On 20 March 2025, S04 is at **39.754° N, 105.146° W** (`stations.csv`). Solar noon in UTC minutes after midnight is `720 − 4 × longitude − Equation of Time`, with west longitude negative. For this date, the Equation of Time is approximately −8.16 minutes:
 
-The approximate solar-noon time can be estimated using longitude and the Equation of Time.
+`720 − 4(−105.146) − (−8.16) = 1,148.744 minutes`
 
-**Date:** 20 March 2025  
-**Station:** S04  
-**Latitude:** 39.754° N  
-**Longitude:** 105.146° W
-
-### Calculation method
-
-I used the solar-noon formula:
-
-Solar noon (minutes after midnight UTC) = 720 − (4 × longitude) − Equation of Time
-
-Where:
-- Longitude is measured in degrees, with west represented as negative.
-- Equation of Time is measured in minutes.
-
-### Working
-
-**Step 1 — Convert longitude**
-
-Longitude = −105.146°
-
-**Step 2 — Calculate longitude correction**
-
-4 × 105.146 = 420.584 minutes
-
-**Step 3 — Equation of Time**
-
-For 20 March 2025, the approximate Equation of Time is −8.16 minutes.
-
-**Step 4 — Calculate solar noon**
-
-Solar noon = 720 − 4(−105.146) − (−8.16)
-
-Solar noon = 720 + 420.584 + 8.16
-
-Solar noon = 1,148.744 minutes after midnight UTC.
-
-**Step 5 — Convert into UTC**
-
-1,148.744 ÷ 60 = 19.1457 hours
-
-This is approximately 19 hours and 9 minutes after midnight UTC.
-
-### Approximate UTC time
-
-**Solar noon: approximately 19:09 UTC on 20 March 2025.**
-
-### Relevance to S04 data
-
-I will use this estimated solar-noon time to check whether S04's incoming solar radiation (GHI) readings peak around the expected time. A significant difference could indicate a timestamp alignment issue or another measurement problem. Any suspected anomaly should be investigated alongside the other available evidence rather than treated as a fault based on timing alone.
+`1,148.744 ÷ 60 = 19.1457 hours`, or about **19:09 UTC**. This gives an expected time to compare with S04’s sunlight peak; timing alone does not prove a sensor fault.

@@ -44,4 +44,4 @@ Thumbs.db
 .idea/
 
 # NOTE: deliverables are intentionally NOT ignored:
-# README.md, DECISIONS.md, report.html, flags.csv, tests/, ai_logs/, docs/
+# README.md, DECISIONS.md, report.html, flags.csv, tests/, ai_logs/
