@@ -1,7 +1,7 @@
-name: Sumit Dilip Babar
-emial: sumitbabar1234@gmail.com
-video Link : 
-Run: python checker.py
+## name: Sumit Dilip Babar
+## email: sumitbabar1234@gmail.com
+## video Link : 
+## Run: python checker.py
 
 # Aeron weather-network checker
 
