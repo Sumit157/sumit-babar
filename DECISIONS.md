@@ -49,57 +49,37 @@ The approximate solar-noon time can be estimated using longitude and the Equatio
 
 I used the solar-noon formula:
 
-\[
-T_{\text{noon}} = 720 - 4L - E
-\]
+Solar noon (minutes after midnight UTC) = 720 − (4 × longitude) − Equation of Time
 
 Where:
-
-- \(L\) is longitude in degrees, with west represented as negative.
-- \(E\) is the Equation of Time in minutes.
-- \(T_{\text{noon}}\) is solar noon in minutes after 00:00 UTC.
+- Longitude is measured in degrees, with west represented as negative.
+- Equation of Time is measured in minutes.
 
 ### Working
 
 **Step 1 — Convert longitude**
 
-\[
-L = -105.146^\circ
-\]
+Longitude = −105.146°
 
 **Step 2 — Calculate longitude correction**
 
-\[
-4 \times 105.146 = 420.584 \text{ minutes}
-\]
+4 × 105.146 = 420.584 minutes
 
 **Step 3 — Equation of Time**
 
-For 20 March 2025, the approximate Equation of Time is:
-
-\[
-E \approx -8.16 \text{ minutes}
-\]
+For 20 March 2025, the approximate Equation of Time is −8.16 minutes.
 
 **Step 4 — Calculate solar noon**
 
-\[
-T_{\text{noon}} = 720 - 4(-105.146) - (-8.16)
-\]
+Solar noon = 720 − 4(−105.146) − (−8.16)
 
-\[
-T_{\text{noon}} = 720 + 420.584 + 8.16
-\]
+Solar noon = 720 + 420.584 + 8.16
 
-\[
-T_{\text{noon}} = 1148.744 \text{ minutes}
-\]
+Solar noon = 1,148.744 minutes after midnight UTC.
 
 **Step 5 — Convert into UTC**
 
-\[
-1148.744 \div 60 = 19.1457 \text{ hours}
-\]
+1,148.744 ÷ 60 = 19.1457 hours
 
 This is approximately 19 hours and 9 minutes after midnight UTC.
 
