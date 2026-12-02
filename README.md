@@ -3,7 +3,6 @@
 ## Video: https://drive.google.com/file/d/12nYy0vlSRjOZRg63KGSIJuuOTtFlMbxE/view?usp=sharing
 ## Run: `python checker.py .`
 
-# Aeron weather-network checker
 
 This project checks the supplied weather-station data pack and writes a reviewable `flags.csv`. Run the command above from the repository root; `.` means the pack in that directory. The checker reads `stations.csv`, each listed station's weather CSV in `data/`, and matching GPS files in `gps/`. It does not search recursively or read its generated `flags.csv` as input.
 
